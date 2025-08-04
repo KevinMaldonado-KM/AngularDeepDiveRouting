@@ -1,27 +1,107 @@
-# Routing
+# 🚀 Angular Deep Dive – Routing
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.0.0.
+Projet Angular développé dans le cadre de la section "Routing" de la formation _The Complete Guide (2025 Edition)_.
 
-## Development server
+## 🎯 Objectif
+Mettre en œuvre les concepts fondamentaux liés au routage Angular :
+- Configuration de **routes principales et enfants** avec paramètres dynamiques
+- Utilisation des **guards** (`CanMatch`, `CanDeactivate`) pour protéger les routes
+- **Resolvers** pour charger des données avant l'affichage des composants
+- Navigation programmatique avec le service `Router`
+- Gestion des **paramètres de route** et **query parameters**
+- Composants dédiés (`UserTasksComponent`, `TasksComponent`, `NewTaskComponent`)
+- Utilisation des signaux et de l'injection de dépendances Angular (`inject`)
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## 🔍 Fonctionnalités
 
-## Code scaffolding
+### 👥 Gestion des utilisateurs
+- ✅ Liste d'utilisateurs avec navigation dynamique
+- 🔄 Paramètres de route pour identifier l'utilisateur sélectionné
+- 📊 Résolution du nom d'utilisateur via `resolveUserName`
+- 🎭 Affichage conditionnel basé sur l'utilisateur actif
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+### 📋 Gestion des tâches
+- 📝 Affichage des tâches par utilisateur avec `resolveUserTasks`
+- ➕ Création de nouvelles tâches avec formulaire dédié
+- 🛡️ Guard `canLeaveEditPage` pour éviter la perte de données
+- 🔍 Navigation entre les différentes vues de tâches
+- ⚠️ Composant "No Task" par défaut quand aucune tâche n'est sélectionnée
 
-## Build
+### 🛡️ Sécurité et navigation
+- 🚦 Guard `dummyCanMatch` pour contrôler l'accès aux routes
+- 🔀 Redirections automatiques vers des routes par défaut
+- 🚫 Page "Not Found" pour les routes inexistantes
+- 📊 Gestion des données via `data` et `resolve`
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+## 🧩 Concepts techniques mis en œuvre
 
-## Running unit tests
+### Configuration des routes
+```typescript
+export const routes: Routes = [
+  {
+    path: '', 
+    component: NoTaskComponent,
+    title: 'No Task selected',
+  },
+  {
+    path: 'users/:userId',
+    component: UserTasksComponent,
+    children: usersRoutes,
+    canMatch: [dummyCanMatch],
+    resolve: {
+      userName: resolveUserName
+    },
+    title: resolveTitle,
+  },
+  {
+    path: '**',
+    component: NotFoundComponent,
+  },
+];
+```
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+### Guards et Resolvers
+```typescript
+// Guard pour protéger l'accès aux routes
+const dummyCanMatch: CanMatchFn = (route, segments) => {
+  const router = inject(Router);
+  const shouldGetAccess = Math.random();
+  if(shouldGetAccess < 1){
+    return true;
+  }
+  return new RedirectCommand(router.parseUrl('/unauthorized'));
+}
 
-## Running end-to-end tests
+// Guard pour éviter de quitter une page sans sauvegarder
+export const canLeaveEditPage: CanDeactivateFn<NewTaskComponent> = (component) => {
+  return component.submitted || confirm('Do you really want to leave?');
+};
+```
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+### Navigation et état
+- 🔄 Navigation programmatique avec `Router.navigate()`
+- 📊 Récupération des paramètres avec `ActivatedRoute`
+- 🗂️ Services pour la gestion de l'état (`TasksService`, `UsersService`)
 
-## Further help
+---
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+## 🧱 Stack
+- Angular 18 (standalone components, signals, inject)
+- Angular Router (routes, guards, resolvers)
+- RxJS pour la gestion asynchrone
+- TypeScript avec types stricts
+
+## 🚀 Lancement
+```bash
+npm install
+npm start
+```
+
+L'application sera accessible sur `http://localhost:4200`
+
+---
+
+## 🔗 Liens utiles
+
+- [👉 Formation Udemy](https://www.udemy.com/course/the-complete-guide-to-angular-2/)
+- [👤 Mon profil LinkedIn](https://www.linkedin.com/in/kevin-maldonado-km)

@@ -16,6 +16,11 @@ export const routes: Routes = [
         component: UserTasksComponent,
         children: [
             {
+                path: '', // <your-domain>/users/<uid>
+                redirectTo: 'tasks',
+                pathMatch: 'prefix',
+            },
+            {
                 path: 'tasks', // <your-domain>/users/<uid>/tasks
                 component: TasksComponent,
             },

@@ -5,10 +5,12 @@ Projet Angular développé dans le cadre de la section "Routing" de la formation
 ## 🎯 Objectif
 Mettre en œuvre les concepts fondamentaux liés au routage Angular :
 - Configuration de **routes principales et enfants** avec paramètres dynamiques
+- **Lazy Loading** avec `loadChildren` pour optimiser les performances
 - Utilisation des **guards** (`CanMatch`, `CanDeactivate`) pour protéger les routes
 - **Resolvers** pour charger des données avant l'affichage des composants
 - Navigation programmatique avec le service `Router`
 - Gestion des **paramètres de route** et **query parameters**
+- **Providers** au niveau des routes pour l'injection de services
 - Composants dédiés (`UserTasksComponent`, `TasksComponent`, `NewTaskComponent`)
 - Utilisation des signaux et de l'injection de dépendances Angular (`inject`)
 
@@ -33,6 +35,11 @@ Mettre en œuvre les concepts fondamentaux liés au routage Angular :
 - 🚫 Page "Not Found" pour les routes inexistantes
 - 📊 Gestion des données via `data` et `resolve`
 
+### ⚡ Optimisation des performances
+- 🚀 **Lazy Loading** avec `loadChildren` pour charger les modules à la demande
+- 📦 Injection de services au niveau des routes avec `providers`
+- 🔄 Stratégie `runGuardsAndResolvers: 'always'` pour la réactivité
+
 ## 🧩 Concepts techniques mis en œuvre
 
 ### Configuration des routes
@@ -41,12 +48,13 @@ export const routes: Routes = [
   {
     path: '', 
     component: NoTaskComponent,
-    title: 'No Task selected',
+    title: 'No task selected',
   },
   {
     path: 'users/:userId',
     component: UserTasksComponent,
-    children: usersRoutes,
+    loadChildren: () =>
+      import('./users/users.route').then((mod) => mod.routes),
     canMatch: [dummyCanMatch],
     resolve: {
       userName: resolveUserName
@@ -56,6 +64,28 @@ export const routes: Routes = [
   {
     path: '**',
     component: NotFoundComponent,
+  },
+];
+```
+
+### Lazy Loading et Providers
+```typescript
+// Routes enfants avec providers injectés
+export const routes: Routes = [
+  {
+    path: '',
+    providers: [TasksService], // Service disponible pour cette route et ses enfants
+    children: [
+      {
+        path: 'tasks',
+        component: TasksComponent,
+        runGuardsAndResolvers: 'always',
+        resolve: {
+          userTasks: resolveUserTasks,
+        },
+      },
+      // ...
+    ],
   },
 ];
 ```
@@ -82,6 +112,8 @@ export const canLeaveEditPage: CanDeactivateFn<NewTaskComponent> = (component) =
 - 🔄 Navigation programmatique avec `Router.navigate()`
 - 📊 Récupération des paramètres avec `ActivatedRoute`
 - 🗂️ Services pour la gestion de l'état (`TasksService`, `UsersService`)
+- ⚡ **Lazy Loading** pour optimiser le temps de chargement initial
+- 🏪 Persistance des données dans `localStorage` avec signaux
 
 ---
 
